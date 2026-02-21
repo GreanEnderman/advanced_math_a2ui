@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能路由测试界面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .panel h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .options {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .results {
+            margin-top: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-card.no-router {
+            border-left-color: #6c757d;
+        }
+
+        .result-card.with-router {
+            border-left-color: #28a745;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .routing-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .routing-badge.direct {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .routing-badge.rag {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .routing-badge.context_only {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .answer {
+            color: #333;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .comparison {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .preset-questions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .preset-btn {
+            padding: 8px 15px;
+            background: #e9ecef;
+            color: #333;
+            border: none;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .preset-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .session-info {
+            background: #e7f3ff;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>智能对话路由测试</h1>
+
+        <div class="comparison">
+            <h2>快速测试问题</h2>
+            <div class="preset-questions">
+                <button class="preset-btn" onclick="setQuestion('什么是导数？')">简单：什么是导数？</button>
+                <button class="preset-btn" onclick="setQuestion('请证明导数的四则运算法则')">复杂：证明四则运算法则</button>
+                <button class="preset-btn" onclick="setQuestion('它有哪些性质？')">追问：它有哪些性质？</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="total-requests">0</div>
+                    <div class="stat-label">总请求数</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="avg-time-no-router">0ms</div>
+                    <div class="stat-label">平均响应(无路由)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="avg-time-with-router">0ms</div>
+                    <div class="stat-label">平均响应(有路由)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="speedup">0%</div>
+                    <div class="stat-label">速度提升</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panels">
+            <div class="panel">
+                <h2>不使用路由</h2>
+                <div class="input-group">
+                    <label>问题</label>
+                    <textarea id="question-no-router" placeholder="输入您的问题...">什么是导数？</textarea>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="checkbox" id="use-rag-no-router" checked>
+                        <label for="use-rag-no-router">使用 RAG</label>
+                    </div>
+                </div>
+                <button onclick="testNoRouter()" id="btn-no-router">发送（不使用路由）</button>
+                <div class="results" id="results-no-router"></div>
+            </div>
+
+            <div class="panel">
+                <h2>使用智能路由</h2>
+                <div class="session-info" id="session-info" style="display: none;">
+                    会话ID: <span id="session-id"></span>
+                    <button onclick="clearSession()" style="width: auto; padding: 5px 10px; font-size: 12px; margin-left: 10px;">清除会话</button>
+                </div>
+                <div class="input-group">
+                    <label>问题</label>
+                    <textarea id="question-with-router" placeholder="输入您的问题...">什么是导数？</textarea>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="checkbox" id="enable-router" checked>
+                        <label for="enable-router">启用智能路由</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="routing-debug" checked>
+                        <label for="routing-debug">显示路由信息</label>
+                    </div>
+                </div>
+                <button onclick="testWithRouter()" id="btn-with-router">发送（使用路由）</button>
+                <div class="results" id="results-with-router"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000/api';
+        let sessionId = null;
+        let stats = {
+            totalRequests: 0,
+            timeNoRouter: 0,
+            countNoRouter: 0,
+            timeWithRouter: 0,
+            countWithRouter: 0
+        };
+
+        async function createSession() {
+            try {
+                const response = await fetch(`${API_URL}/sessions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title: '路由测试' })
+                });
+                const data = await response.json();
+                sessionId = data.id;
+                document.getElementById('session-info').style.display = 'block';
+                document.getElementById('session-id').textContent = sessionId;
+            } catch (error) {
+                console.error('创建会话失败:', error);
+            }
+        }
+
+        function clearSession() {
+            sessionId = null;
+            document.getElementById('session-info').style.display = 'none';
+        }
+
+        function setQuestion(question) {
+            document.getElementById('question-no-router').value = question;
+            document.getElementById('question-with-router').value = question;
+        }
+
+        async function testNoRouter() {
+            const question = document.getElementById('question-no-router').value;
+            const useRAG = document.getElementById('use-rag-no-router').checked;
+            const resultsDiv = document.getElementById('results-no-router');
+
+            if (!question.trim()) {
+                alert('请输入问题');
+                return;
+            }
+
+            const btn = document.getElementById('btn-no-router');
+            btn.disabled = true;
+            btn.textContent = '发送中...';
+
+            resultsDiv.innerHTML = '<div class="loading">正在请求...</div>';
+
+            const startTime = Date.now();
+
+            try {
+                const payload = {
+                    message: question,
+                    use_rag: useRAG,
+                    enable_router: false
+                };
+
+                if (sessionId) {
+                    payload.session_id = sessionId;
+                }
+
+                const response = await fetch(`${API_URL}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const elapsedTime = Date.now() - startTime;
+                const result = await response.json();
+
+                // 更新统计
+                stats.timeNoRouter += elapsedTime;
+                stats.countNoRouter++;
+                updateStats();
+
+                // 显示结果
+                displayResult(resultsDiv, result, elapsedTime, false);
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="result-card" style="border-left-color: #dc3545;">
+                    <strong>错误:</strong> ${error.message}
+                </div>`;
+            }
+
+            btn.disabled = false;
+            btn.textContent = '发送（不使用路由）';
+        }
+
+        async function testWithRouter() {
+            const question = document.getElementById('question-with-router').value;
+            const enableRouter = document.getElementById('enable-router').checked;
+            const routingDebug = document.getElementById('routing-debug').checked;
+            const resultsDiv = document.getElementById('results-with-router');
+
+            if (!question.trim()) {
+                alert('请输入问题');
+                return;
+            }
+
+            const btn = document.getElementById('btn-with-router');
+            btn.disabled = true;
+            btn.textContent = '发送中...';
+
+            resultsDiv.innerHTML = '<div class="loading">正在请求...</div>';
+
+            const startTime = Date.now();
+
+            try {
+                const payload = {
+                    message: question,
+                    enable_router: enableRouter,
+                    routing_debug: routingDebug
+                };
+
+                if (sessionId) {
+                    payload.session_id = sessionId;
+                }
+
+                const response = await fetch(`${API_URL}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const elapsedTime = Date.now() - startTime;
+                const result = await response.json();
+
+                // 更新统计
+                stats.timeWithRouter += elapsedTime;
+                stats.countWithRouter++;
+                updateStats();
+
+                // 显示结果
+                displayResult(resultsDiv, result, elapsedTime, true);
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="result-card" style="border-left-color: #dc3545;">
+                    <strong>错误:</strong> ${error.message}
+                </div>`;
+            }
+
+            btn.disabled = false;
+            btn.textContent = '发送（使用路由）';
+        }
+
+        function displayResult(container, result, elapsedTime, isRouter) {
+            const cardClass = isRouter ? 'with-router' : 'no-router';
+
+            let html = `
+                <div class="result-card ${cardClass}">
+                    <div class="result-header">
+                        <span>响应时间: ${elapsedTime}ms</span>
+                        <span>Sources: ${result.sources ? result.sources.length : 0}</span>
+                    </div>
+            `;
+
+            // 显示路由信息
+            if (isRouter && result.routing_decision) {
+                const routing = result.routing_decision;
+                const strategyClass = routing.strategy;
+                html += `
+                    <div class="routing-badge ${strategyClass}">
+                        策略: ${routing.strategy}
+                    </div>
+                    <div style="margin-top: 10px; font-size: 13px; color: #666;">
+                        <strong>路由信息:</strong><br>
+                        理由: ${routing.reason}<br>
+                        置信度: ${(routing.confidence * 100).toFixed(0)}%<br>
+                        复杂度: ${routing.analysis.complexity}<br>
+                        是否追问: ${routing.analysis.is_followup ? '是' : '否'}
+                    </div>
+                `;
+            }
+
+            html += `
+                    <div class="answer" style="margin-top: 10px;">
+                        <strong>回答:</strong><br>
+                        ${result.answer.substring(0, 200)}${result.answer.length > 200 ? '...' : ''}
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function updateStats() {
+            stats.totalRequests++;
+            document.getElementById('total-requests').textContent = stats.totalRequests;
+
+            if (stats.countNoRouter > 0) {
+                const avg = Math.round(stats.timeNoRouter / stats.countNoRouter);
+                document.getElementById('avg-time-no-router').textContent = avg + 'ms';
+            }
+
+            if (stats.countWithRouter > 0) {
+                const avg = Math.round(stats.timeWithRouter / stats.countWithRouter);
+                document.getElementById('avg-time-with-router').textContent = avg + 'ms';
+            }
+
+            if (stats.countNoRouter > 0 && stats.countWithRouter > 0) {
+                const avgNo = stats.timeNoRouter / stats.countNoRouter;
+                const avgWith = stats.timeWithRouter / stats.countWithRouter;
+                const speedup = ((avgNo - avgWith) / avgNo * 100).toFixed(1);
+                document.getElementById('speedup').textContent = speedup + '%';
+            }
+        }
+
+        // 页面加载时创建会话
+        window.addEventListener('load', () => {
+            createSession();
+        });
+    </script>
+</body>
+</html>

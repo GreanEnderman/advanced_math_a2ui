@@ -1,0 +1,29 @@
+{
+  "name": "react-a2ui-demo",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A2UI Chat Demo with React and Mantine",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@mantine/core": "^7.16.2",
+    "@mantine/hooks": "^7.16.2",
+    "@types/markdown-it": "^14.1.2",
+    "katex": "^0.16.28",
+    "markdown-it": "^14.1.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zustand": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.6",
+    "@types/react-dom": "^19.0.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7"
+  }
+}

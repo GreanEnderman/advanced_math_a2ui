@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# 向量数据库
+backend/vector_db/*
+
+# 教材PDF
+backend/data/textbooks/*.pdf
+!backend/data/textbooks/.gitkeep
+
+# 环境变量
+backend/.env
+.env.local
+
+# Node
+node_modules/
+dist/
+.vite/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+backend/models_cache/

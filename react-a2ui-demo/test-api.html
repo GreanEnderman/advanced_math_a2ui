@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API 测试</title>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <h1>后端 API 测试</h1>
+    <button onclick="testAPI()">测试发送消息</button>
+    <div id="result"></div>
+    <div id="logs" style="margin-top: 20px; padding: 10px; background: #f0f0f0; white-space: pre-wrap;"></div>
+
+    <script>
+        function log(message) {
+            const logs = document.getElementById('logs');
+            logs.textContent += message + '\n';
+            console.log(message);
+        }
+
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            const logsDiv = document.getElementById('logs');
+            logsDiv.textContent = '';
+            resultDiv.textContent = '正在测试...';
+
+            try {
+                log('=== 开始测试 ===');
+                log('发送请求到: http://localhost:8000/api/chat/stream');
+
+                const requestBody = {
+                    message: '你好',
+                    use_rag: true,
+                    enable_router: true
+                };
+
+                log('请求体: ' + JSON.stringify(requestBody, null, 2));
+
+                const response = await fetch('http://localhost:8000/api/chat/stream', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                log('响应状态: ' + response.status);
+                log('响应头: ' + JSON.stringify([...response.headers.entries()], null, 2));
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    log('错误响应: ' + errorText);
+                    resultDiv.textContent = '错误: ' + errorText;
+                    return;
+                }
+
+                log('开始读取流式响应...');
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+                let chunkCount = 0;
+
+                while (true) {
+                    const { done, value } = await reader.read();
+
+                    if (done) {
+                        log('流式响应结束');
+                        break;
+                    }
+
+                    chunkCount++;
+                    const chunk = decoder.decode(value, { stream: true });
+                    buffer += chunk;
+                    log(`收到 chunk ${chunkCount}: ${chunk.substring(0, 100)}...`);
+
+                    // 处理 SSE 数据
+                    const lines = buffer.split('\n\n');
+                    buffer = lines.pop() || '';
+
+                    for (const line of lines) {
+                        if (line.startsWith('data: ')) {
+                            const data = line.slice(6);
+                            try {
+                                const parsed = JSON.parse(data);
+                                log('解析数据: ' + JSON.stringify(parsed));
+                                if (parsed.content) {
+                                    resultDiv.textContent += parsed.content;
+                                }
+                            } catch (e) {
+                                log('JSON 解析失败: ' + e.message);
+                            }
+                        }
+                    }
+                }
+
+                log('=== 测试完成 ===');
+
+            } catch (error) {
+                log('错误: ' + error.message);
+                log('错误堆栈: ' + error.stack);
+                resultDiv.textContent = '错误: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

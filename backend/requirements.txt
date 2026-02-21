@@ -1,0 +1,37 @@
+# FastAPI和服务器
+fastapi>=0.104.1
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+
+# LangChain和RAG
+langchain>=0.1.0
+langchain-community>=0.0.10
+langchain-openai>=0.0.2
+langchain-core>=0.1.0
+langchain-text-splitters>=0.0.1
+
+# 向量数据库
+chromadb>=0.4.18
+
+# 嵌入模型（中文友好）
+sentence-transformers>=2.2.2
+
+# 文档处理
+pypdf>=3.17.1
+pillow>=10.1.0
+
+# 环境变量
+python-dotenv>=1.0.0
+
+# 数据库和ORM
+sqlalchemy>=2.0.0
+aiosqlite>=0.19.0
+
+# Token计数
+tiktoken>=0.5.0
+
+# 缓存优化
+cachetools>=5.3.0
+
+# Google Gemini API
+google-generativeai>=0.8.0

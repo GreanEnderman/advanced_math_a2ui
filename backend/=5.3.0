@@ -1,0 +1,5 @@
+Collecting cachetools
+  Downloading cachetools-7.0.1-py3-none-any.whl.metadata (5.6 kB)
+Downloading cachetools-7.0.1-py3-none-any.whl (13 kB)
+Installing collected packages: cachetools
+Successfully installed cachetools-7.0.1
